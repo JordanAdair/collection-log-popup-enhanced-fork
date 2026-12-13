@@ -35,11 +35,7 @@ public class RarityResolver
 	{
 	}.getType();
 
-	private static final double COMPLETION_WEIGHT = 0.6;
-	private static final double VALUE_WEIGHT = 0.4;
-
-	// Percentile cutoffs (not user-configurable - "percentile" isn't a meaningful knob for players
-	// to tune on an already-composite score).
+	// Percentile cutoffs for comp% and the drop-rate fallback; not a meaningful knob for players.
 	private static final double UNCOMMON_PERCENTILE = 50;
 	private static final double RARE_PERCENTILE = 80;
 	private static final double VERY_RARE_PERCENTILE = 95;
@@ -47,14 +43,17 @@ public class RarityResolver
 	private final ItemManager itemManager;
 	private final CollectionLogPopupEnhancedConfig config;
 	private final DropRateResolver dropRateResolver;
+	private final ValueTiers valueTiers;
 	private volatile CompletionData completionData;
 
 	@Inject
-	public RarityResolver(ItemManager itemManager, CollectionLogPopupEnhancedConfig config, DropRateResolver dropRateResolver)
+	public RarityResolver(ItemManager itemManager, CollectionLogPopupEnhancedConfig config, DropRateResolver dropRateResolver,
+		ValueTiers valueTiers)
 	{
 		this.itemManager = itemManager;
 		this.config = config;
 		this.dropRateResolver = dropRateResolver;
+		this.valueTiers = valueTiers;
 		this.completionData = new CompletionData(Map.of());
 	}
 
@@ -194,76 +193,63 @@ public class RarityResolver
 
 		if (data.petIdByName.containsKey(itemName))
 		{
-			return new RarityResult(RarityTier.PET, itemId, price, highAlch, compPercent(data, itemId), null, 0, 100, 0, 0, 0);
+			return new RarityResult(RarityTier.PET, itemId, price, highAlch, compPercent(data, itemId), null, 100, 0);
 		}
 
 		if (data.byId.isEmpty())
 		{
-			return new RarityResult(RarityTier.COMMON, itemId, price, highAlch, null, null, 0, 0, 0, 0, 0);
+			return new RarityResult(RarityTier.COMMON, itemId, price, highAlch, null, null, 0, 0);
 		}
 
 		Double compPercent = compPercent(data, itemId);
 		RarityBasis basis = config.rarityBasis();
 		Double completionScore = compPercent != null ? 1 - (compPercent / 100.0) : null;
-		double valueScore = valueScore(itemId);
+		RarityTier valueTier = bucketByThreshold(price);
 
 		if (basis == RarityBasis.VALUE)
 		{
 			// Returns before buildDataset(): absolute cutoffs need no distribution to rank against.
 			// A price of 0 lands in COMMON, so no drop-rate fallback is needed here. See AGENTS.md.
-			return new RarityResult(bucketByThreshold(price), itemId, price, highAlch, compPercent,
-				completionScore, valueScore, 0, 0, 0, 0);
+			return new RarityResult(valueTier, itemId, price, highAlch, compPercent, completionScore, 0, 0);
 		}
 
 		Dataset dataset = buildDataset(data);
-		double score;
-		double[] distribution;
+		int datasetSize = dataset.completionScores.length;
+
+		if (completionScore != null)
+		{
+			double percentile = percentileRank(dataset.completionScores, completionScore);
+			RarityTier compTier = bucketByPercentile(percentile);
+			// Combination: rare on either signal is rare. See AGENTS.md.
+			RarityTier tier = basis == RarityBasis.COMBINATION ? higher(compTier, valueTier) : compTier;
+			return new RarityResult(tier, itemId, price, highAlch, compPercent, completionScore, percentile, datasetSize);
+		}
 
 		if (basis == RarityBasis.RARITY)
 		{
-			if (completionScore == null)
-			{
-				// No completion data for this item to rank rarity-only against - nothing to back a
-				// tier with.
-				return new RarityResult(RarityTier.COMMON, itemId, price, highAlch, null, null, valueScore, 0,
-					dataset.compositeScores.length, 0, 0);
-			}
-			score = completionScore;
-			distribution = dataset.completionScores;
-		}
-		else if (completionScore != null)
-		{
-			score = COMPLETION_WEIGHT * completionScore + VALUE_WEIGHT * valueScore;
-			distribution = dataset.compositeScores;
-		}
-		else if (price > 0)
-		{
-			// Same absolute cutoffs the VALUE basis uses, so an identical price can't tier one way
-			// here and another way there.
-			RarityTier tier = bucketByThreshold(price);
-			return new RarityResult(tier, itemId, price, highAlch, compPercent, completionScore, valueScore, 0,
-				dataset.compositeScores.length, 0, 0);
-		}
-		else
-		{
-			// Neither signal available - fall back to per-kill drop probability. See AGENTS.md.
-			Double dropRateScore = dropRarityScore(itemName);
-			if (dropRateScore != null && dataset.dropRateScores.length > 0)
-			{
-				score = dropRateScore;
-				distribution = dataset.dropRateScores;
-			}
-			else
-			{
-				return new RarityResult(RarityTier.COMMON, itemId, price, highAlch, null, null, valueScore, 0,
-					dataset.compositeScores.length, 0, 0);
-			}
+			// No completion data for this item to rank rarity-only against - nothing to back a tier with.
+			return new RarityResult(RarityTier.COMMON, itemId, price, highAlch, null, null, 0, datasetSize);
 		}
 
-		double percentile = percentileRank(distribution, score);
-		RarityTier tier = bucketByPercentile(percentile);
-		return new RarityResult(tier, itemId, price, highAlch, compPercent, completionScore, valueScore, percentile,
-			dataset.compositeScores.length, 0, 0);
+		if (price > 0)
+		{
+			return new RarityResult(valueTier, itemId, price, highAlch, compPercent, null, 0, datasetSize);
+		}
+
+		// Neither signal available - fall back to per-kill drop probability. See AGENTS.md.
+		Double dropRateScore = dropRarityScore(itemName);
+		if (dropRateScore == null || dataset.dropRateScores.length == 0)
+		{
+			return new RarityResult(RarityTier.COMMON, itemId, price, highAlch, null, null, 0, datasetSize);
+		}
+		double percentile = percentileRank(dataset.dropRateScores, dropRateScore);
+		return new RarityResult(bucketByPercentile(percentile), itemId, price, highAlch, compPercent, null, percentile,
+			datasetSize);
+	}
+
+	private static RarityTier higher(RarityTier a, RarityTier b)
+	{
+		return a.compareTo(b) >= 0 ? a : b;
 	}
 
 	private static Double compPercent(CompletionData data, int itemId)
@@ -314,34 +300,10 @@ public class RarityResolver
 		return probability != null ? 1 - probability : null;
 	}
 
-	/**
-	 * The value half of the COMBINATION blend, on the same 0-1 scale as completionScore. The four
-	 * steps are coarse on purpose - see AGENTS.md.
-	 */
-	private double valueScore(int itemId)
-	{
-		return valueScoreForPrice(getPrice(itemId));
-	}
-
-	private double valueScoreForPrice(long price)
-	{
-		switch (bucketByThreshold(price))
-		{
-			case VERY_RARE:
-				return 1.0;
-			case RARE:
-				return 2 / 3.0;
-			case UNCOMMON:
-				return 1 / 3.0;
-			default:
-				return 0.0;
-		}
-	}
-
 	// Reads config on every call, so an edited threshold takes effect on the next unlock.
 	private RarityTier bucketByThreshold(long price)
 	{
-		int[] thresholds = thresholds();
+		int[] thresholds = valueTiers.clogThresholds();
 		if (price >= thresholds[2])
 		{
 			return RarityTier.VERY_RARE;
@@ -355,22 +317,6 @@ public class RarityResolver
 			return RarityTier.UNCOMMON;
 		}
 		return RarityTier.COMMON;
-	}
-
-	/**
-	 * The three configured cutoffs as {uncommon, rare, veryRare}, clamped non-negative and sorted
-	 * ascending - a user who types Rare=5m and Very rare=1m still gets monotonic tiers instead of a
-	 * band that can never be reached.
-	 */
-	private int[] thresholds()
-	{
-		int[] thresholds = {
-			Math.max(0, config.valueUncommonThreshold()),
-			Math.max(0, config.valueRareThreshold()),
-			Math.max(0, config.valueVeryRareThreshold()),
-		};
-		Arrays.sort(thresholds);
-		return thresholds;
 	}
 
 	private static RarityTier bucketByPercentile(double percentile)
@@ -409,36 +355,15 @@ public class RarityResolver
 		return 100.0 * countLessOrEqual / sortedAscending.length;
 	}
 
-	/**
-	 * Rebuilt on every call rather than cached: ~1700 in-memory lookups, unlocks are rare, and
-	 * recomputing avoids stale cutoffs from a price snapshot taken before ItemManager finished its
-	 * own background refresh.
-	 */
+	// Rebuilt on every call rather than cached: ~1700 in-memory lookups, and unlocks are rare.
 	private Dataset buildDataset(CompletionData data)
 	{
 		// Items pending a wiki score (comp == null) have nothing to rank a percentile against.
-		List<Map.Entry<Integer, CompletionEntry>> scored = data.byId.entrySet().stream()
-			.filter(entry -> entry.getValue().comp != null)
-			.collect(Collectors.toList());
-
-		int n = scored.size();
-		double[] compositeScores = new double[n];
-		double[] completionScores = new double[n];
-
-		int i = 0;
-		for (Map.Entry<Integer, CompletionEntry> entry : scored)
-		{
-			// Must be the same threshold-derived score resolve() uses on the live item - ranking
-			// against a differently-built distribution would skew every tier.
-			double valueScore = valueScoreForPrice(getPrice(entry.getKey()));
-			double completionScore = 1 - (entry.getValue().comp / 100.0);
-			compositeScores[i] = COMPLETION_WEIGHT * completionScore + VALUE_WEIGHT * valueScore;
-			completionScores[i] = completionScore;
-			i++;
-		}
-
-		Arrays.sort(compositeScores);
-		Arrays.sort(completionScores);
+		double[] completionScores = data.byId.values().stream()
+			.filter(entry -> entry.comp != null)
+			.mapToDouble(entry -> 1 - (entry.comp / 100.0))
+			.sorted()
+			.toArray();
 
 		// Built from the comp-less population, the same one the drop-rate fallback exists for -
 		// scored items never need it and would dilute the distribution's rarity range.
@@ -450,7 +375,7 @@ public class RarityResolver
 			.sorted()
 			.toArray();
 
-		return new Dataset(compositeScores, completionScores, dropRateScores);
+		return new Dataset(completionScores, dropRateScores);
 	}
 
 	/**
@@ -527,13 +452,11 @@ public class RarityResolver
 
 	private static final class Dataset
 	{
-		private final double[] compositeScores;
 		private final double[] completionScores;
 		private final double[] dropRateScores;
 
-		private Dataset(double[] compositeScores, double[] completionScores, double[] dropRateScores)
+		private Dataset(double[] completionScores, double[] dropRateScores)
 		{
-			this.compositeScores = compositeScores;
 			this.completionScores = completionScores;
 			this.dropRateScores = dropRateScores;
 		}

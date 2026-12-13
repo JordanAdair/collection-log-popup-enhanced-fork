@@ -1,4 +1,7 @@
 {
+	"A corpse": {
+		"Zombie champion scroll": 0.00019999999999997797
+	},
 	"Aberrant spectre": {
 		"Dragon spear": 7.152557543577132e-06,
 		"Mystic robe bottom (dark)": 0.001953125,
@@ -75,7 +78,7 @@
 		"Shield left half": 4.76837158203125e-07
 	},
 	"Amethyst crystals": {
-		"Rock golem": 2.2727272727229852e-05
+		"Rock golem": 2.2701475595909848e-05
 	},
 	"Ammonite Crab": {
 		"Dragon spear": 1.4305114678370145e-06,
@@ -218,6 +221,10 @@
 		"Long bone": 0.0024999999999999467,
 		"Tyrannical ring": 0.0013966480446927498,
 		"Voidwaker hilt": 0.0010964912280702066
+	},
+	"Ascension rocks": {
+		"Ascension shards": 0.5,
+		"Rock golem": 1.5124016938927731e-05
 	},
 	"Ash pile": {
 		"Rock golem": 1.3493455673918575e-06
@@ -856,19 +863,23 @@
 		"Giant key": 0.0625,
 		"Hill giant club": 0.008474576271186418
 	},
+	"Chest (Prison of R\u00e6un)": {
+		"Sunken treasure": 0.8
+	},
 	"Chest (The Fractured Archive)": {
-		"Archivist's folio (inert)": 0.050000000000000044,
-		"Ascension crossbows": 0.16666666666666663,
-		"Ascension shards": 0.3829412867944644,
-		"Desiccated page": 0.05958648796714905,
-		"Fragment of burning fire": 0.012499999999999956,
-		"Fragment of deep water": 0.012499999999999956,
-		"Fragment of living earth": 0.012499999999999956,
-		"Fragment of whispering wind": 0.012499999999999956,
-		"Horn of Bran": 0.2222222222222222,
-		"Obligator (uncharged)": 0.05555555555555558,
+		"Archivist's folio (inert)": 0.06666666666666665,
+		"Ascension crossbows": 0.1333333333333333,
+		"Ascension shards": 0.42129629629629617,
+		"Desiccated page": 0.05355972952667165,
+		"Fragment of burning fire": 0.017857142857142905,
+		"Fragment of deep water": 0.017857142857142905,
+		"Fragment of living earth": 0.017857142857142905,
+		"Fragment of whispering wind": 0.017857142857142905,
+		"Horn of Bran": 0.19999999999999996,
+		"Obligator (uncharged)": 0.06666666666666665,
+		"Orion": 0.0013333333333332975,
 		"Rondache": 0.33333333333333326,
-		"Zorya's tome (uncharged)": 0.2222222222222222
+		"Zorya's tome (uncharged)": 0.2666666666666666
 	},
 	"Chest (Tombs of Amascut)": {
 		"Breach of the Scarab": 0.020000000000000018,
@@ -1437,6 +1448,9 @@
 	"Fishing spot (river)": {
 		"Heron": 5.41747906313006e-07
 	},
+	"Fishing spot (small net, bait)": {
+		"Heron": 1.149022469171257e-06
+	},
 	"Fishy salvage": {
 		"Boat bottle (empty)": 0.0013333333333332975,
 		"Mouldy block": 0.0003333333333332966,
@@ -1492,6 +1506,9 @@
 		"Oathplate helm": 0.002481389578163795,
 		"Oathplate legs": 0.002481389578163795,
 		"Oathplate shards": 0.14888337468982626
+	},
+	"Fountain of Rune": {
+		"Amulet of eternal glory": 4.0000000000040004e-05
 	},
 	"Freidir": {
 		"Dragon spear": 3.5762786820825454e-07,
@@ -2421,7 +2438,7 @@
 	},
 	"Lost ironwood crate": {
 		"Dragon metal sheet": 0.125,
-		"Dragon sword": 0.125
+		"Dragon shortsword": 0.125
 	},
 	"Lovakite rocks": {
 		"Rock golem": 4.099419112280067e-06
@@ -4061,7 +4078,9 @@
 		"Abyssal protector": 0.00024999999999997247,
 		"Abyssal red dye": 0.0008333333333333526,
 		"Catalytic talisman": 0.0050000000000000044,
-		"Intricate pouch": 0.0357142857142857
+		"Intricate pouch": 0.0357142857142857,
+		"Lost bag": 0.0005952380952380931,
+		"Tarnished locket": 0.0008928571428571397
 	},
 	"Rock (Troll)": {
 		"Curved bone": 0.00019950124688283832,
@@ -4093,7 +4112,7 @@
 		"Rocky": 3.8999886899926395e-06
 	},
 	"Rosewood tree": {
-		"Beaver": 1.4285714285744433e-05
+		"Beaver": 1.4281429856710659e-05
 	},
 	"Rosewood tree (Farming)": {
 		"Beaver": 1.4285714285744433e-05
@@ -4227,8 +4246,8 @@
 	"Shadow Wyrm": {
 		"Dragon harpoon": 0.0004999999999999449,
 		"Dragon knife": 0.0004999999999999449,
+		"Dragon shortsword": 0.0004999999999999449,
 		"Dragon spear": 7.227830094880261e-06,
-		"Dragon sword": 0.0004999999999999449,
 		"Dragon thrownaxe": 0.0004999999999999449,
 		"Dust battlestaff": 0.004807692307692291,
 		"Eternal gem": 0.0013736263736263687,
@@ -5214,8 +5233,8 @@
 	"Wyrm": {
 		"Dragon harpoon": 9.999999999998899e-05,
 		"Dragon knife": 9.999999999998899e-05,
+		"Dragon shortsword": 9.999999999998899e-05,
 		"Dragon spear": 2.409282502946475e-06,
-		"Dragon sword": 9.999999999998899e-05,
 		"Dragon thrownaxe": 9.999999999998899e-05,
 		"Shield left half": 3.212376644690096e-06
 	},

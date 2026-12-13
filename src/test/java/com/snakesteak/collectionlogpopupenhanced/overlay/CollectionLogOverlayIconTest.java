@@ -4,6 +4,7 @@ import com.snakesteak.collectionlogpopupenhanced.CollectionLogPopupEnhancedConfi
 import com.snakesteak.collectionlogpopupenhanced.killcount.KillCountKind;
 import com.snakesteak.collectionlogpopupenhanced.rarity.PreviewTier;
 import com.snakesteak.collectionlogpopupenhanced.rarity.RarityTier;
+import com.snakesteak.collectionlogpopupenhanced.rarity.TierColours;
 import com.snakesteak.collectionlogpopupenhanced.sound.SoundManager;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -11,6 +12,7 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.List;
 import net.runelite.api.Client;
+import net.runelite.client.config.ConfigManager;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.util.AsyncBufferedImage;
 import org.junit.Before;
@@ -71,7 +73,8 @@ public class CollectionLogOverlayIconTest
 		when(config.colourVeryRareTier()).thenReturn(Color.MAGENTA);
 		when(config.colourPetTier()).thenReturn(Color.YELLOW);
 
-		overlay = new CollectionLogOverlay(client, itemManager, config, soundManager);
+		overlay = new CollectionLogOverlay(client, itemManager, config, soundManager,
+			new TierColours(mock(ConfigManager.class), config));
 	}
 
 	private void renderPastFold() throws InterruptedException
@@ -99,7 +102,7 @@ public class CollectionLogOverlayIconTest
 		when(itemManager.getImage(anyInt())).thenReturn(null);
 
 		overlay.enqueue("Guild hunter top", ITEM_ID, RarityTier.COMMON, 480, true, 15.4,
-			null, null, null, null, List.of());
+			null, null, null, null, null, List.of(), false);
 
 		renderPastFold();
 	}
@@ -115,7 +118,7 @@ public class CollectionLogOverlayIconTest
 		when(itemManager.getImage(anyInt())).thenReturn(sprite);
 
 		overlay.enqueue("Guild hunter top", ITEM_ID, RarityTier.COMMON, 480, true, 15.4,
-			312, KillCountKind.RUMOURS, "Hunter Guild", null, List.of());
+			312, KillCountKind.RUMOURS, "Hunter Guild", null, null, List.of(), false);
 
 		renderPastFold();
 	}
@@ -125,7 +128,7 @@ public class CollectionLogOverlayIconTest
 	{
 		// The pre-existing sentinel case: a negative id short-circuits before the sprite lookup.
 		overlay.enqueue("Some unknown item", -1, RarityTier.COMMON, 0, false, null,
-			null, null, null, null, List.of());
+			null, null, null, null, null, List.of(), false);
 
 		renderPastFold();
 	}

@@ -1,6 +1,7 @@
 .gradle
 build
 bin
+docs/
 .idea/
 .project
 .settings/

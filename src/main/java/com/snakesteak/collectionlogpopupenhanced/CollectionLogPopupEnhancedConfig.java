@@ -21,35 +21,43 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 {
 	@ConfigSection(
 		name = "Preview",
-		description = "Preview the popup without waiting for an unlock",
+		description = "Preview the popup without an unlock",
 		position = 0
 	)
 	String previewSection = "previewSection";
 
 	@ConfigSection(
 		name = "Style",
-		description = "Colourful, neutral (OSRS-style) or sound only, in an extended or compact layout",
+		description = "Panel style and layout",
 		position = 1
 	)
 	String styleSection = "styleSection";
 
 	@ConfigSection(
 		name = "Rarity",
-		description = "How an item's rarity tier is determined",
-		position = 6
+		description = "How an item's rarity tier is decided",
+		position = 7
 	)
 	String raritySection = "raritySection";
 
 	@ConfigSection(
+		name = "Custom value tiers",
+		description = "Used when 'Use Ground Items value tiers' is off",
+		position = 8,
+		closedByDefault = true
+	)
+	String customValueTiersSection = "customValueTiersSection";
+
+	@ConfigSection(
 		name = "Statistics",
-		description = "Statistics in bottom left and right of popup",
-		position = 7
+		description = "Statistics in the popup's bottom corners",
+		position = 9
 	)
 	String overlaySection = "overlaySection";
 
 	@ConfigSection(
 		name = "Audio",
-		description = "Sound effects played on new collection log unlocks",
+		description = "Sounds played on new unlocks",
 		position = 2
 	)
 	String audioSection = "audioSection";
@@ -69,23 +77,31 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	String coloursSection = "coloursSection";
 
 	@ConfigSection(
+		name = "Custom tier colours",
+		description = "Used when 'Use Ground Items colours' is off",
+		position = 5,
+		closedByDefault = true
+	)
+	String customColoursSection = "customColoursSection";
+
+	@ConfigSection(
 		name = "Text colours",
-		description = "Colour of the caption and statistic text",
-		position = 5
+		description = "Caption and statistic text colours",
+		position = 6
 	)
 	String textColoursSection = "textColoursSection";
 
 	@ConfigSection(
 		name = "Chambers of Xeric censor",
-		description = "Hiding CoX purples until chest opened.",
-		position = 8
+		description = "Hide CoX purples until the chest is opened",
+		position = 10
 	)
 	String tweaksSection = "tweaksSection";
 
 	@ConfigItem(
 		keyName = "previewTier",
 		name = "Preview popup",
-		description = "Shows a random item popup of the selected tier",
+		description = "Shows a random popup of the chosen tier",
 		position = 0,
 		section = previewSection
 	)
@@ -97,7 +113,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "rarityBasis",
 		name = "Rarity based on",
-		description = "What the rarity tiers are based on",
+		description = "Value, wiki comp%, or whichever rates higher",
 		position = 0,
 		section = raritySection
 	)
@@ -107,11 +123,23 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	}
 
 	@ConfigItem(
-		keyName = "valueUncommonThreshold",
-		name = "Uncommon at (gp)",
-		description = "Value threshold for uncommon tier",
+		keyName = "useGroundItemsValueTiers",
+		name = "Use Ground Items value tiers",
+		description = "Use Ground Items' medium/high/insane values as cutoffs",
 		position = 1,
 		section = raritySection
+	)
+	default boolean useGroundItemsValueTiers()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "valueUncommonThreshold",
+		name = "Uncommon at (gp)",
+		description = "Minimum value for uncommon",
+		position = 0,
+		section = customValueTiersSection
 	)
 	default int valueUncommonThreshold()
 	{
@@ -121,9 +149,9 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "valueRareThreshold",
 		name = "Rare at (gp)",
-		description = "Value threshold for rare tier",
-		position = 2,
-		section = raritySection
+		description = "Minimum value for rare",
+		position = 1,
+		section = customValueTiersSection
 	)
 	default int valueRareThreshold()
 	{
@@ -133,9 +161,9 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "valueVeryRareThreshold",
 		name = "Very rare at (gp)",
-		description = "Value threshold for very rare tier",
-		position = 3,
-		section = raritySection
+		description = "Minimum value for very rare",
+		position = 2,
+		section = customValueTiersSection
 	)
 	default int valueVeryRareThreshold()
 	{
@@ -145,7 +173,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "leftPanelStat",
 		name = "Left statistic",
-		description = "Which statistic to show on the left side of the panel",
+		description = "Statistic in the bottom-left corner",
 		position = 0,
 		section = overlaySection
 	)
@@ -157,7 +185,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "rightPanelStat",
 		name = "Right statistic",
-		description = "Which statistic to show on the right side of the panel",
+		description = "Statistic in the bottom-right corner",
 		position = 1,
 		section = overlaySection
 	)
@@ -169,7 +197,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "bulkUnlockSfx",
 		name = "Bulk unlock SFX",
-		description = "When multiple items unlock at once, play a single sound instead",
+		description = "Play one sound when several items unlock at once",
 		position = 0,
 		section = audioSection
 	)
@@ -181,7 +209,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "soundEnabledCommon",
 		name = "Play audio for common unlocks",
-		description = "Play a sound effect on common collection log slots",
+		description = "Play a sound on common unlocks",
 		position = 1,
 		section = audioSection
 	)
@@ -194,7 +222,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "soundVolumeCommon",
 		name = "Common volume",
-		description = "Volume of the common-tier sound effect, 0-100",
+		description = "Common sound volume",
 		position = 2,
 		section = audioSection
 	)
@@ -206,7 +234,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "soundEnabledUncommon",
 		name = "Play audio for uncommon unlocks",
-		description = "Play a sound effect on uncommon collection log slots",
+		description = "Play a sound on uncommon unlocks",
 		position = 3,
 		section = audioSection
 	)
@@ -219,7 +247,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "soundVolumeUncommon",
 		name = "Uncommon volume",
-		description = "Volume of the uncommon-tier sound effect, 0-100",
+		description = "Uncommon sound volume",
 		position = 4,
 		section = audioSection
 	)
@@ -231,7 +259,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "soundEnabledRare",
 		name = "Play audio for rare unlocks",
-		description = "Play a sound effect on rare collection log slots",
+		description = "Play a sound on rare unlocks",
 		position = 5,
 		section = audioSection
 	)
@@ -244,7 +272,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "soundVolumeRare",
 		name = "Rare volume",
-		description = "Volume of the rare-tier sound effect, 0-100",
+		description = "Rare sound volume",
 		position = 6,
 		section = audioSection
 	)
@@ -256,7 +284,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "soundEnabledVeryRare",
 		name = "Play audio for very rare unlocks",
-		description = "Play a sound effect on very rare collection log slots",
+		description = "Play a sound on very rare unlocks",
 		position = 7,
 		section = audioSection
 	)
@@ -269,7 +297,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "soundVolumeVeryRare",
 		name = "Very rare volume",
-		description = "Volume of the very rare-tier sound effect, 0-100",
+		description = "Very rare sound volume",
 		position = 8,
 		section = audioSection
 	)
@@ -281,7 +309,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "soundEnabledPet",
 		name = "Play audio for pets",
-		description = "Play a sound effect when a new pet is unlocked",
+		description = "Play a sound on new pets",
 		position = 9,
 		section = audioSection
 	)
@@ -294,7 +322,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "soundVolumePet",
 		name = "Pet volume",
-		description = "Volume of the pet sound effect, 0-100.",
+		description = "Pet sound volume",
 		position = 10,
 		section = audioSection
 	)
@@ -306,7 +334,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "showProgressBar",
 		name = "Show progress bar",
-		description = "Show your collection log progress in the center bar",
+		description = "Show overall collection log progress",
 		position = 0,
 		section = appearanceSection
 	)
@@ -318,7 +346,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "overlayDisplaySeconds",
 		name = "Overlay display duration (seconds)",
-		description = "How long each new collection log item stays on screen",
+		description = "How long each popup stays on screen",
 		position = 1,
 		section = appearanceSection
 	)
@@ -356,7 +384,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "backgroundOpacity",
 		name = "Background opacity (%)",
-		description = "Background opacity",
+		description = "Opacity of the panel body",
 		position = 4,
 		section = appearanceSection
 	)
@@ -370,7 +398,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "foregroundOpacity",
 		name = "Border & text opacity (%)",
-		description = "Foreground opacity",
+		description = "Opacity of the border, text and icon",
 		position = 5,
 		section = appearanceSection
 	)
@@ -382,8 +410,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "rarityEffectsLevel",
 		name = "Rarity effects",
-		description = "Adds effects that get bigger the rarer the unlock - none for common, the works for pets."
-			+ " Subtle tones them down, Full is everything. Colourful style only.",
+		description = "Effects that grow with rarity. Colourful style only",
 		position = 6,
 		section = appearanceSection
 	)
@@ -395,7 +422,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "showRarityInCaption",
 		name = "Show rarity in title",
-		description = "Prefix the Collection Log title with the rarity tier, e.g. \"Rare Collection Log\"",
+		description = "Prefix the title with the tier, e.g. \"Rare Collection Log\"",
 		position = 7,
 		section = appearanceSection
 	)
@@ -407,7 +434,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "panelStyle",
 		name = "Panel style",
-		description = "Colourful tints the panel with the tier colour, neutral keeps the plain OSRS-style art, audio only keeps the game's own popup and just plays the sound",
+		description = "Tinted by tier, plain OSRS art, or sound only",
 		position = 0,
 		section = styleSection
 	)
@@ -419,7 +446,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "panelLayout",
 		name = "Layout",
-		description = "Extended shows the full panel with the framed icon below it, compact a single short panel with the icon inside",
+		description = "Full panel with icon below, or one short panel",
 		position = 1,
 		section = styleSection
 	)
@@ -429,11 +456,23 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	}
 
 	@ConfigItem(
-		keyName = "colourCommonTier",
-		name = "Common",
-		description = "Panel colour for common tier",
+		keyName = "useGroundItemsColours",
+		name = "Use Ground Items colours",
+		description = "Use Ground Items' low to insane colours. Pets keep theirs",
 		position = 0,
 		section = coloursSection
+	)
+	default boolean useGroundItemsColours()
+	{
+		return false;
+	}
+
+	@ConfigItem(
+		keyName = "colourCommonTier",
+		name = "Common",
+		description = "Common tier panel colour",
+		position = 0,
+		section = customColoursSection
 	)
 	default Color colourCommonTier()
 	{
@@ -443,9 +482,9 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "colourUncommonTier",
 		name = "Uncommon",
-		description = "Panel colour for uncommon tier",
+		description = "Uncommon tier panel colour",
 		position = 1,
-		section = coloursSection
+		section = customColoursSection
 	)
 	default Color colourUncommonTier()
 	{
@@ -455,9 +494,9 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "colourRareTier",
 		name = "Rare",
-		description = "Panel colour for rare tier",
+		description = "Rare tier panel colour",
 		position = 2,
-		section = coloursSection
+		section = customColoursSection
 	)
 	default Color colourRareTier()
 	{
@@ -467,9 +506,9 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "colourVeryRareTier",
 		name = "Very rare",
-		description = "Panel colour for very rare tier",
+		description = "Very rare tier panel colour",
 		position = 3,
-		section = coloursSection
+		section = customColoursSection
 	)
 	default Color colourVeryRareTier()
 	{
@@ -480,7 +519,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 		keyName = "colourPetTier",
 		name = "Pet",
 		description = "Panel colour for pets",
-		position = 4,
+		position = 1,
 		section = coloursSection
 	)
 	default Color colourPetTier()
@@ -492,8 +531,8 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "backgroundDarkness",
 		name = "Background darkness (%)",
-		description = "How dark the panel background is relative to its tier colour",
-		position = 5,
+		description = "Panel background darkness relative to its tier colour",
+		position = 2,
 		section = coloursSection
 	)
 	default int backgroundDarkness()
@@ -504,7 +543,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "colourCaption",
 		name = "Caption text",
-		description = "Colour of the Collection Log caption at the top",
+		description = "Colour of the Collection Log title",
 		position = 0,
 		section = textColoursSection
 	)
@@ -540,7 +579,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "delayCoxPopupUntilChest",
 		name = "Delay CoX popups until chest",
-		description = "Hide the collection log popup for CoX purples until the reward chest, storage or bank is opened. The collection log screenshot is taken then too.",
+		description = "Hold CoX purple popups and screenshots until the chest opens",
 		position = 0,
 		section = tweaksSection
 	)
@@ -552,7 +591,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	@ConfigItem(
 		keyName = "coxChatCensor",
 		name = "Chatbox censor",
-		description = "Replace CoX purples in chat with ??? until the reward chest, storage or bank is opened",
+		description = "Show CoX purples in chat as ??? until the chest opens",
 		position = 1,
 		section = tweaksSection
 	)
@@ -560,5 +599,4 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	{
 		return CoxChatCensorMode.OFF;
 	}
-
 }

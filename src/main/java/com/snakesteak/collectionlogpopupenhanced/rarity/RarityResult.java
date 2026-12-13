@@ -15,9 +15,6 @@ public class RarityResult
 	boolean highAlch;
 	Double compPercent;
 	Double completionScore;
-	double valueScore;
 	double percentile;
 	int datasetSize;
-	double logPriceMin;
-	double logPriceMax;
 }

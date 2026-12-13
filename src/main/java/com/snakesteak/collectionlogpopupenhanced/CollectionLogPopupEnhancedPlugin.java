@@ -198,15 +198,20 @@ public class CollectionLogPopupEnhancedPlugin extends Plugin
 		eventBus.unregister(itemIdResolver);
 		eventBus.unregister(killCountTracker);
 		eventBus.unregister(coxChatCensor);
-		coxChatCensor.reveal();
-		restoreNotificationTitle();
-		// Unregistering stops new messages, but the tracker is a @Singleton - Guice returns this same
-		// instance when the plugin is re-enabled, so the stored count has to be dropped explicitly.
-		killCountTracker.reset();
 		overlayManager.remove(collectionLogOverlay);
-		collectionLogOverlay.clear();
-		// Only ever undoes this plugin's own hide - never something the game hid.
-		setNativePopupPaintHidden(false);
+		// shutDown runs on the Swing thread; widgets, varcs and chat belong to the client thread.
+		clientThread.invoke(() ->
+		{
+			coxChatCensor.reveal();
+			restoreNotificationTitle();
+			// Unregistering stops new messages, but the tracker is a @Singleton - Guice returns this same
+			// instance when the plugin is re-enabled, so the stored count has to be dropped explicitly.
+			killCountTracker.reset();
+			itemIdResolver.reset();
+			collectionLogOverlay.clear();
+			// Only ever undoes this plugin's own hide - never something the game hid.
+			setNativePopupPaintHidden(false);
+		});
 		log.debug("Collection Log Popup Enhanced stopped!");
 	}
 
@@ -219,6 +224,12 @@ public class CollectionLogPopupEnhancedPlugin extends Plugin
 	@Subscribe
 	public void onBeforeRender(BeforeRender beforeRender)
 	{
+		// getVarcStrValue throws an NPE every frame while STARTING/UNKNOWN (varc map not built yet).
+		if (client.getGameState().getState() < GameState.LOGIN_SCREEN.getState())
+		{
+			return;
+		}
+
 		// A held CoX popup is hidden in every style, Audio only included - showing it would give the
 		// loot away before the chest.
 		if (isHeldCoxNotification())

@@ -8,8 +8,10 @@ import java.util.List;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import net.runelite.api.Client;
+import net.runelite.api.GameState;
 import net.runelite.api.Item;
 import net.runelite.api.ItemContainer;
+import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.ItemContainerChanged;
 import net.runelite.api.events.ItemDespawned;
@@ -72,6 +74,27 @@ public class ItemIdResolver
 		this.client = client;
 		this.itemManager = itemManager;
 		this.rarityResolver = rarityResolver;
+	}
+
+	/**
+	 * Drops the tracked ground items and any lookup still waiting, so a re-enable starts clean.
+	 */
+	public void reset()
+	{
+		groundItemIds.clear();
+		pendingItemName = null;
+		pendingInventorySnapshot = null;
+		pendingCallback = null;
+	}
+
+	// A scene load drops every ground item without an ItemDespawned for each.
+	@Subscribe
+	public void onGameStateChanged(GameStateChanged gameStateChanged)
+	{
+		if (gameStateChanged.getGameState() == GameState.LOADING)
+		{
+			groundItemIds.clear();
+		}
 	}
 
 	@Subscribe

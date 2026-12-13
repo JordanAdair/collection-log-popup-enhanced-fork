@@ -19,6 +19,7 @@ import net.runelite.api.events.ItemContainerChanged;
 import net.runelite.api.events.ItemDespawned;
 import net.runelite.api.events.ItemSpawned;
 import net.runelite.api.gameval.InventoryID;
+import net.runelite.client.config.ConfigManager;
 import net.runelite.client.game.ItemManager;
 import net.runelite.http.api.item.ItemPrice;
 import org.junit.Assume;
@@ -109,7 +110,8 @@ public class ItemIdResolverTest
 		{
 		};
 		DropRateResolver dropRateResolver = mock(DropRateResolver.class);
-		RarityResolver rarityResolver = new RarityResolver(itemManager, config, dropRateResolver);
+		RarityResolver rarityResolver = new RarityResolver(itemManager, config, dropRateResolver,
+			new ValueTiers(mock(ConfigManager.class), config));
 		rarityResolver.reload(loadFixture());
 		resolver = new ItemIdResolver(client, itemManager, rarityResolver);
 

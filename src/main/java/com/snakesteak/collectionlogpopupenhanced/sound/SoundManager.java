@@ -5,6 +5,7 @@ import com.snakesteak.collectionlogpopupenhanced.rarity.RarityTier;
 import java.io.File;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.concurrent.ScheduledExecutorService;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
@@ -41,12 +42,14 @@ public class SoundManager
 
 	private final AudioPlayer audioPlayer;
 	private final CollectionLogPopupEnhancedConfig config;
+	private final ScheduledExecutorService executor;
 
 	@Inject
-	public SoundManager(AudioPlayer audioPlayer, CollectionLogPopupEnhancedConfig config)
+	public SoundManager(AudioPlayer audioPlayer, CollectionLogPopupEnhancedConfig config, ScheduledExecutorService executor)
 	{
 		this.audioPlayer = audioPlayer;
 		this.config = config;
+		this.executor = executor;
 
 		if (!SOUNDS_DIR.mkdirs() && !SOUNDS_DIR.isDirectory())
 		{
@@ -63,13 +66,19 @@ public class SoundManager
 		}
 
 		String filename = SOUND_FILENAME_BY_TIER.get(tier);
+		float gain = gain(volume);
+		// Called from the overlay's render; AudioPlayer reads the file and opens the line synchronously.
+		executor.execute(() -> playNow(tier, filename, gain));
+	}
 
+	private void playNow(RarityTier tier, String filename, float gain)
+	{
 		try
 		{
 			File override = new File(SOUNDS_DIR, filename);
 			if (override.isFile())
 			{
-				audioPlayer.play(override, gain(volume));
+				audioPlayer.play(override, gain);
 				return;
 			}
 
@@ -80,7 +89,7 @@ public class SoundManager
 				return;
 			}
 
-			audioPlayer.play(SoundManager.class, resource, gain(volume));
+			audioPlayer.play(SoundManager.class, resource, gain);
 		}
 		catch (Exception e)
 		{

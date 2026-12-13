@@ -9,6 +9,7 @@ import java.io.Reader;
 import java.util.List;
 import java.util.Map;
 import net.runelite.api.ItemComposition;
+import net.runelite.client.config.ConfigManager;
 import net.runelite.client.game.ItemManager;
 import org.junit.Assume;
 import org.junit.Before;
@@ -48,6 +49,13 @@ public class RarityResolverTest
 		private int rare = CollectionLogPopupEnhancedConfig.super.valueRareThreshold();
 		private int veryRare = CollectionLogPopupEnhancedConfig.super.valueVeryRareThreshold();
 
+		// Off, so the cutoffs the tests set here are the ones used.
+		@Override
+		public boolean useGroundItemsValueTiers()
+		{
+			return false;
+		}
+
 		@Override
 		public RarityBasis rarityBasis()
 		{
@@ -86,7 +94,7 @@ public class RarityResolverTest
 		dropRateResolver = mock(DropRateResolver.class);
 		when(dropRateResolver.dropProbabilityByItemName(anyString())).thenReturn(null);
 		config = new TestConfig();
-		resolver = new RarityResolver(itemManager, config, dropRateResolver);
+		resolver = new RarityResolver(itemManager, config, dropRateResolver, new ValueTiers(mock(ConfigManager.class), config));
 		resolver.reload(loadFixture());
 	}
 
@@ -435,26 +443,53 @@ public class RarityResolverTest
 		assertEquals(RarityTier.UNCOMMON, tierForPrice(0));
 	}
 
-	// --- Combination basis: still percentile-ranked, but the value half honours the thresholds ---
+	// --- Combination basis: the higher of the value tier and the comp% tier ---
 
-	// The regression guard that proves the gp fields actually reach the DEFAULT basis: raising a
-	// threshold past the item's price drops its value score, so its composite score falls too.
+	// Reported live: a Twisted bow (3.9%, very rare on value) showed as Rare under the old blend.
 	@Test
-	public void raisingThresholdPastPriceLowersCombinationValueScore()
+	public void combinationTakesTheValueTierWhenItIsHigher()
 	{
-		when(itemManager.getItemPrice(4508)).thenReturn(2_000_000L);
+		when(itemManager.getItemPrice(4068)).thenReturn(50_000_000L);
 
-		double before = resolver.resolve(4508, "Not a pet").getValueScore();
-		config.rare = 50_000_000;
-		config.veryRare = 100_000_000;
-		double after = resolver.resolve(4508, "Not a pet").getValueScore();
+		config.basis = RarityBasis.RARITY;
+		RarityTier compOnly = resolver.resolve(4068, "Not a pet").getTier();
+		config.basis = RarityBasis.COMBINATION;
+		RarityTier combination = resolver.resolve(4068, "Not a pet").getTier();
 
-		assertEquals(2 / 3.0, before, 1e-9);
-		assertEquals(1 / 3.0, after, 1e-9);
+		assertEquals(RarityTier.UNCOMMON, compOnly);
+		assertEquals(RarityTier.VERY_RARE, combination);
 	}
 
-	// The inconsistency this change closes: an item with a price but no comp% must tier the same way
-	// whether the basis is VALUE or COMBINATION, since both are value-driven for such an item.
+	@Test
+	public void combinationTakesTheCompTierWhenItIsHigher()
+	{
+		when(itemManager.getItemPrice(22100)).thenReturn(1_000L);
+
+		config.basis = RarityBasis.VALUE;
+		RarityTier valueOnly = resolver.resolve(22100, "Not a pet").getTier();
+		config.basis = RarityBasis.COMBINATION;
+		RarityTier combination = resolver.resolve(22100, "Not a pet").getTier();
+
+		assertEquals(RarityTier.COMMON, valueOnly);
+		assertEquals(RarityTier.VERY_RARE, combination);
+	}
+
+	// The gp fields must reach the DEFAULT basis: raising the cutoff past the price drops the tier.
+	@Test
+	public void raisingThresholdPastPriceLowersCombinationTier()
+	{
+		when(itemManager.getItemPrice(2615)).thenReturn(20_000_000L);
+
+		RarityTier before = resolver.resolve(2615, "Not a pet").getTier();
+		config.rare = 50_000_000;
+		config.veryRare = 100_000_000;
+		RarityTier after = resolver.resolve(2615, "Not a pet").getTier();
+
+		assertEquals(RarityTier.VERY_RARE, before);
+		assertEquals(RarityTier.UNCOMMON, after);
+	}
+
+	// An item with a price but no comp% tiers on value alone, the same as the VALUE basis.
 	@Test
 	public void combinationAgreesWithValueForPricedItemWithNoCompPercent()
 	{

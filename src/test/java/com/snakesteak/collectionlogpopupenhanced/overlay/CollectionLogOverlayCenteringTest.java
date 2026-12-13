@@ -2,6 +2,7 @@ package com.snakesteak.collectionlogpopupenhanced.overlay;
 
 import com.snakesteak.collectionlogpopupenhanced.CollectionLogPopupEnhancedConfig;
 import com.snakesteak.collectionlogpopupenhanced.rarity.PreviewTier;
+import com.snakesteak.collectionlogpopupenhanced.rarity.TierColours;
 import com.snakesteak.collectionlogpopupenhanced.sound.SoundManager;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -9,6 +10,7 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.image.BufferedImage;
 import net.runelite.api.Client;
+import net.runelite.client.config.ConfigManager;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.ui.overlay.OverlayPosition;
 import org.junit.Before;
@@ -48,7 +50,8 @@ public class CollectionLogOverlayCenteringTest
 		when(config.colourVeryRareTier()).thenReturn(Color.MAGENTA);
 		when(config.colourPetTier()).thenReturn(Color.YELLOW);
 
-		overlay = new CollectionLogOverlay(client, itemManager, config, soundManager);
+		overlay = new CollectionLogOverlay(client, itemManager, config, soundManager,
+			new TierColours(mock(ConfigManager.class), config));
 	}
 
 	private void stubViewport(int canvasWidth, int xOffset, int width)

@@ -5,6 +5,7 @@ import com.snakesteak.collectionlogpopupenhanced.droprate.DropRateResolver;
 import com.snakesteak.collectionlogpopupenhanced.killcount.KillCountKind;
 import com.snakesteak.collectionlogpopupenhanced.rarity.PreviewTier;
 import com.snakesteak.collectionlogpopupenhanced.rarity.RarityTier;
+import com.snakesteak.collectionlogpopupenhanced.rarity.TierColours;
 import com.snakesteak.collectionlogpopupenhanced.sound.SoundManager;
 import java.awt.AlphaComposite;
 import java.awt.Color;
@@ -168,6 +169,7 @@ public class CollectionLogOverlay extends Overlay
 	private final ItemManager itemManager;
 	private final CollectionLogPopupEnhancedConfig config;
 	private final SoundManager soundManager;
+	private final TierColours tierColours;
 	// Pristine art as loaded from the jar, kept so #applyColours can always recolour from the
 	// original pixels rather than compounding successive recolours.
 	private final Map<RarityTier, BufferedImage> sourceBackgrounds = new EnumMap<>(RarityTier.class);
@@ -253,12 +255,14 @@ public class CollectionLogOverlay extends Overlay
 	private Font compactStatLabelFont;
 
 	@Inject
-	public CollectionLogOverlay(Client client, ItemManager itemManager, CollectionLogPopupEnhancedConfig config, SoundManager soundManager)
+	public CollectionLogOverlay(Client client, ItemManager itemManager, CollectionLogPopupEnhancedConfig config, SoundManager soundManager,
+		TierColours tierColours)
 	{
 		this.client = client;
 		this.itemManager = itemManager;
 		this.config = config;
 		this.soundManager = soundManager;
+		this.tierColours = tierColours;
 		setPosition(OverlayPosition.TOP_CENTER);
 		// Draw above the native game widgets (including the native collection log popup, which
 		// otherwise renders on top of and hides this overlay) and ahead of any other TOP_CENTER
@@ -493,22 +497,6 @@ public class CollectionLogOverlay extends Overlay
 		{
 			throw new UncheckedIOException("Failed to load overlay image " + resourceName, e);
 		}
-	}
-
-	public void enqueue(String itemName, int itemId, RarityTier tier, long price, boolean highAlch,
-		Double compPercent, Integer killCount, KillCountKind killCountKind, String killCountSource,
-		Double dropProbability, List<DropRateResolver.SourceRate> ambiguousDropRates)
-	{
-		enqueue(itemName, itemId, tier, price, highAlch, compPercent, killCount, killCountKind,
-			killCountSource, null, dropProbability, ambiguousDropRates);
-	}
-
-	public void enqueue(String itemName, int itemId, RarityTier tier, long price, boolean highAlch,
-		Double compPercent, Integer killCount, KillCountKind killCountKind, String killCountSource,
-		Integer secondaryKillCount, Double dropProbability, List<DropRateResolver.SourceRate> ambiguousDropRates)
-	{
-		enqueue(itemName, itemId, tier, price, highAlch, compPercent, killCount, killCountKind,
-			killCountSource, secondaryKillCount, dropProbability, ambiguousDropRates, false);
 	}
 
 	/**
@@ -1391,21 +1379,7 @@ public class CollectionLogOverlay extends Overlay
 	 */
 	private Color tierColor(RarityTier tier)
 	{
-		switch (tier)
-		{
-			case COMMON:
-				return opaque(config.colourCommonTier());
-			case UNCOMMON:
-				return opaque(config.colourUncommonTier());
-			case RARE:
-				return opaque(config.colourRareTier());
-			case VERY_RARE:
-				return opaque(config.colourVeryRareTier());
-			case PET:
-				return opaque(config.colourPetTier());
-			default:
-				return opaque(config.colourCommonTier());
-		}
+		return opaque(tierColours.colourFor(tier));
 	}
 
 	/**
