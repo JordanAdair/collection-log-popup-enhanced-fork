@@ -105,7 +105,7 @@ At the bottom left and right of the panel statistics are displayed (configurable
 # Audio
 
 ## Volume
-You can set volume or disable audio for each tier.<br>
+You can set volume or disable audio for each tier, and pick which sound each tier plays (any tier can use any tier's sound; changing it plays the new sound once).<br>
 When multiple collections are logged at the same time audio plays for each popup. Select bulk unlock SFX to play only the first audio effect.
 
 ![alt text](audio_settings.png)
