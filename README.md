@@ -111,8 +111,8 @@ When multiple collections are logged at the same time audio plays for each popup
 ![alt text](audio_settings.png)
 
 ## Choosing sounds
-Each tier has a sound dropdown, so you can pick which of the five sounds it plays. For example, you can give Rare the Pet sound, or have every tier play the same one.<br>
-Each tier starts on its own sound. Changing the dropdown plays the new sound once, so you can hear it straight away.
+The Sound dropdown sets which sound plays. "Unique per tier" (the default) gives each tier its own sound. Pick a tier, for example "Common only", to play that tier's sound for every unlock.<br>
+Each tier's toggle and volume still apply. Picking a tier plays its sound once, so you can hear it straight away.
 
 ## Custom sounds
 Want to use your own sound effects instead? Place any or all '.wav' files into '.runelite/collection-log-popup-enhanced/sounds/', using these exact filenames:
@@ -122,7 +122,7 @@ Want to use your own sound effects instead? Place any or all '.wav' files into '
 - `very_rare.wav`
 - `pet.wav`
 
-And it will use your sound instead, for every tier set to that sound! (See 'Testing' on how to test if your audio works)
+And it will use your sound instead! With the Sound dropdown on a single tier, that tier's file plays for every tier. (See 'Testing' on how to test if your audio works)
 (Note: if it doesn't play a sound and the spelling is correct, your audio file is not supported, try another.)
 
 # Chambers of Xerics - Delay

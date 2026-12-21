@@ -289,36 +289,20 @@ public class CollectionLogPopupEnhancedPlugin extends Plugin
 			clientThread.invoke(client::refreshChat);
 		}
 
-		RarityTier soundChoiceTier = soundChoiceTier(configChanged.getKey());
-		if (soundChoiceTier != null)
+		if ("soundChoice".equals(configChanged.getKey()))
 		{
 			// Lets the newly chosen sound be heard straight from the config panel.
-			soundManager.preview(soundChoiceTier);
+			RarityTier soundTier = config.soundChoice().getSoundTier();
+			if (soundTier != null)
+			{
+				soundManager.preview(soundTier);
+			}
 		}
 
 		if (isCoxSettingTurnedOn(configChanged) && isCoxCensorEnabled())
 		{
 			clientThread.invoke(() -> client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
 				coxCensorConflictWarning(), null));
-		}
-	}
-
-	private static RarityTier soundChoiceTier(String key)
-	{
-		switch (key)
-		{
-			case "soundEffectCommon":
-				return RarityTier.COMMON;
-			case "soundEffectUncommon":
-				return RarityTier.UNCOMMON;
-			case "soundEffectRare":
-				return RarityTier.RARE;
-			case "soundEffectVeryRare":
-				return RarityTier.VERY_RARE;
-			case "soundEffectPet":
-				return RarityTier.PET;
-			default:
-				return null;
 		}
 	}
 
