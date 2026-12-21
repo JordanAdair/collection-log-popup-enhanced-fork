@@ -17,6 +17,8 @@ import net.runelite.client.audio.AudioPlayer;
  * {@link RarityTier} - the same tier-cue approach other RuneLite audio plugins use, built on the
  * client's shared {@link AudioPlayer} rather than a plugin-owned audio line.
  *
+ * <p>The "Sound" setting ({@link SoundChoice}) gives each tier its own clip, or one tier's clip for all.
+ *
  * <p>Users can override any tier's bundled clip by placing a same-named .wav in
  * {@link #SOUNDS_DIR}, mirroring the override pattern core's own Notifier uses for the
  * notification sound.
@@ -65,10 +67,35 @@ public class SoundManager
 			return;
 		}
 
-		String filename = SOUND_FILENAME_BY_TIER.get(tier);
+		playAsync(tier, volume);
+	}
+
+	/**
+	 * Plays a tier's sound even when that tier's audio is switched off, so a newly chosen sound can be
+	 * heard from the config panel. Still silent at volume 0.
+	 */
+	public void preview(RarityTier tier)
+	{
+		int volume = volume(tier);
+		if (volume > 0)
+		{
+			playAsync(tier, volume);
+		}
+	}
+
+	private void playAsync(RarityTier tier, int volume)
+	{
+		String filename = filenameFor(tier, config.soundChoice());
 		float gain = gain(volume);
 		// Called from the overlay's render; AudioPlayer reads the file and opens the line synchronously.
 		executor.execute(() -> playNow(tier, filename, gain));
+	}
+
+	/** The .wav a tier plays: its own, or the one tier's sound the setting picks for every tier. */
+	static String filenameFor(RarityTier tier, SoundChoice choice)
+	{
+		RarityTier soundTier = choice.getSoundTier();
+		return SOUND_FILENAME_BY_TIER.get(soundTier != null ? soundTier : tier);
 	}
 
 	private void playNow(RarityTier tier, String filename, float gain)

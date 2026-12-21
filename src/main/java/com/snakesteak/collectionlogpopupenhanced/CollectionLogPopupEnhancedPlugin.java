@@ -16,6 +16,8 @@ import com.snakesteak.collectionlogpopupenhanced.rarity.LocalRarityDatasetLoader
 import com.snakesteak.collectionlogpopupenhanced.rarity.PreviewTier;
 import com.snakesteak.collectionlogpopupenhanced.rarity.RarityResolver;
 import com.snakesteak.collectionlogpopupenhanced.rarity.RarityResult;
+import com.snakesteak.collectionlogpopupenhanced.rarity.RarityTier;
+import com.snakesteak.collectionlogpopupenhanced.sound.SoundManager;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -143,6 +145,9 @@ public class CollectionLogPopupEnhancedPlugin extends Plugin
 
 	@Inject
 	private EventBus eventBus;
+
+	@Inject
+	private SoundManager soundManager;
 
 	@Inject
 	private OverlayManager overlayManager;
@@ -282,6 +287,16 @@ public class CollectionLogPopupEnhancedPlugin extends Plugin
 		{
 			// Rebuilt so lines already in the chatbox follow the new setting straight away.
 			clientThread.invoke(client::refreshChat);
+		}
+
+		if ("soundChoice".equals(configChanged.getKey()))
+		{
+			// Lets the newly chosen sound be heard straight from the config panel.
+			RarityTier soundTier = config.soundChoice().getSoundTier();
+			if (soundTier != null)
+			{
+				soundManager.preview(soundTier);
+			}
 		}
 
 		if (isCoxSettingTurnedOn(configChanged) && isCoxCensorEnabled())

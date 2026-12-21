@@ -9,6 +9,7 @@ import com.snakesteak.collectionlogpopupenhanced.overlay.RightPanelStat;
 import com.snakesteak.collectionlogpopupenhanced.overlay.TextRenderMode;
 import com.snakesteak.collectionlogpopupenhanced.rarity.PreviewTier;
 import com.snakesteak.collectionlogpopupenhanced.rarity.RarityBasis;
+import com.snakesteak.collectionlogpopupenhanced.sound.SoundChoice;
 import java.awt.Color;
 import net.runelite.client.config.Config;
 import net.runelite.client.config.ConfigGroup;
@@ -207,10 +208,22 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "soundChoice",
+		name = "Sound",
+		description = "Give each tier its own sound, or play one tier's sound for every tier. Each tier's toggle and volume still apply.",
+		position = 1,
+		section = audioSection
+	)
+	default SoundChoice soundChoice()
+	{
+		return SoundChoice.UNIQUE;
+	}
+
+	@ConfigItem(
 		keyName = "soundEnabledCommon",
 		name = "Play audio for common unlocks",
 		description = "Play a sound on common unlocks",
-		position = 1,
+		position = 2,
 		section = audioSection
 	)
 	default boolean soundEnabledCommon()
@@ -223,7 +236,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 		keyName = "soundVolumeCommon",
 		name = "Common volume",
 		description = "Common sound volume",
-		position = 2,
+		position = 3,
 		section = audioSection
 	)
 	default int soundVolumeCommon()
@@ -235,7 +248,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 		keyName = "soundEnabledUncommon",
 		name = "Play audio for uncommon unlocks",
 		description = "Play a sound on uncommon unlocks",
-		position = 3,
+		position = 4,
 		section = audioSection
 	)
 	default boolean soundEnabledUncommon()
@@ -248,7 +261,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 		keyName = "soundVolumeUncommon",
 		name = "Uncommon volume",
 		description = "Uncommon sound volume",
-		position = 4,
+		position = 5,
 		section = audioSection
 	)
 	default int soundVolumeUncommon()
@@ -260,7 +273,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 		keyName = "soundEnabledRare",
 		name = "Play audio for rare unlocks",
 		description = "Play a sound on rare unlocks",
-		position = 5,
+		position = 6,
 		section = audioSection
 	)
 	default boolean soundEnabledRare()
@@ -273,7 +286,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 		keyName = "soundVolumeRare",
 		name = "Rare volume",
 		description = "Rare sound volume",
-		position = 6,
+		position = 7,
 		section = audioSection
 	)
 	default int soundVolumeRare()
@@ -285,7 +298,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 		keyName = "soundEnabledVeryRare",
 		name = "Play audio for very rare unlocks",
 		description = "Play a sound on very rare unlocks",
-		position = 7,
+		position = 8,
 		section = audioSection
 	)
 	default boolean soundEnabledVeryRare()
@@ -298,7 +311,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 		keyName = "soundVolumeVeryRare",
 		name = "Very rare volume",
 		description = "Very rare sound volume",
-		position = 8,
+		position = 9,
 		section = audioSection
 	)
 	default int soundVolumeVeryRare()
@@ -310,7 +323,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 		keyName = "soundEnabledPet",
 		name = "Play audio for pets",
 		description = "Play a sound on new pets",
-		position = 9,
+		position = 10,
 		section = audioSection
 	)
 	default boolean soundEnabledPet()
@@ -323,7 +336,7 @@ public interface CollectionLogPopupEnhancedConfig extends Config
 		keyName = "soundVolumePet",
 		name = "Pet volume",
 		description = "Pet sound volume",
-		position = 10,
+		position = 11,
 		section = audioSection
 	)
 	default int soundVolumePet()
